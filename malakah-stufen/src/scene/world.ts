@@ -87,7 +87,7 @@ export const worldAt = (t: number): World => {
     const z = stepZ(fromI) + (stepZ(i) - stepZ(fromI)) * p - 0.15;
     let walk = 0;
     // ar-Rafīq: die Figuren gehen ein Stück
-    if (i === 1) walk = -0.75 * easeWeich(prog(t, 23.9, 26.6));
+    if (i === 1) walk = -0.22 * easeWeich(prog(t, 23.9, 26.6));
     const back = i === 2 ? -0.35 * p : 0; // al-Anīs: Platz für die Laterne zwischen ihnen
     let lean = 0;
     // an-Naǧīy: eine Figur neigt sich zur anderen

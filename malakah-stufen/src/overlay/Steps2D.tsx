@@ -16,7 +16,8 @@ export const stepGeo = (cam: Cam, i: number): Geo => {
   const r = riserRect(cam, i);
   const s = STEPS[i];
   const size = Math.min(r.h * 0.44, 210) * (i === 6 ? 1.08 : 1);
-  const cx = Math.min(r.cx, 470); // Safe Zone rechts (140 px) einrechnen
+  // Safe Zone rechts (140 px) einrechnen; bei صِدْق daneben etwas nach rechts rücken
+  const cx = Math.min(r.cx, s.extra ? 575 : 470);
   const cy = r.top + r.h * 0.33;
   const stSize = Math.max(44, size * 0.3);
   const stY = cy + size * 0.55;

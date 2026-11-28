@@ -35,7 +35,7 @@ const latticeTexture = () => {
   g.fillStyle = '#000';
   g.fillRect(0, 0, 512, 512);
   g.fillStyle = '#fff';
-  const n = 6, s = 512 / n;
+  const n = 11, s = 512 / n;
   for (let y = 0; y < n; y++)
     for (let x = 0; x < n; x++) {
       const cx = x * s + s / 2, cy = y * s + s / 2;
@@ -252,7 +252,7 @@ const Mashrabiyya: React.FC<{p: number; on: number; i: number}> = ({p, on, i}) =
   return (
     <>
       <primitive object={tgt} />
-      <spotLight position={pos} target={tgt} angle={0.42} penumbra={0.25} intensity={on * (28 + 22 * Math.sin(a))} distance={22} decay={1.2}
+      <spotLight position={pos} target={tgt} angle={0.36} penumbra={0.55} intensity={on * (9 + 8 * Math.sin(a))} distance={22} decay={1.2}
         color={warm} map={tex} castShadow shadow-mapSize={[1024, 1024]} />
     </>
   );

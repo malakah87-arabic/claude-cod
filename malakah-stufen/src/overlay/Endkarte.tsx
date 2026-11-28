@@ -4,32 +4,12 @@ import {A} from '../data/timeline';
 import {C, FONT, SAFE, TYPE, W, clamp01, easeAuslauf, easeWeich, prog} from '../tokens';
 import {GoldDust} from './Scenes2D';
 
-// ---------- Zeitplan Endkarte ----------
-export const ENDKARTE_START = 91.0; // Tinten-Wischer 90,95–91,85
-const LOGO_IN: [number, number] = [91.5, 93.0];
-// Gesprochener CTA: separate Aufnahme fehlt noch → Platzhalter-Slot (3,0 s)
-export const CTA_VOICE: [number, number] = [93.0, 96.0];
-const CTA_LINES = [93.0, 94.2, 95.0];
-const RUHE_END = CTA_VOICE[1] + 4.0; // endkarte-ruhe
-// Nonverbaler CTA (Folgen → Liken → Teilen)
-export const NV_START = RUHE_END;
-const NV = {
-  match: [NV_START, NV_START + 0.6],
-  toFollow: [NV_START + 0.6, NV_START + 1.4],
-  clickFollow: NV_START + 1.4,
-  toLike: [NV_START + 2.2, NV_START + 3.0],
-  clickLike: NV_START + 3.0,
-  toShare: [NV_START + 3.6, NV_START + 4.3],
-  clickShare: NV_START + 4.3,
-  planeOut: [NV_START + 4.35, NV_START + 5.35],
-  end: NV_START + 5.8,
-};
-export const LOOP_START = NV.end;
-export const ENDE = LOOP_START + 2.5;
+import {CTA_LINES, ENDE, ENDKARTE_START, LOGO_IN, LOOP_START, NV, WIPE} from '../data/endTiming';
+export {ENDE, ENDKARTE_START, LOOP_START};
 
 // ---------- Tinten-Wischer in das Grün ----------
 const Wipe: React.FC<{t: number; children: React.ReactNode}> = ({t, children}) => {
-  const p = easeWeich(prog(t, 90.95, 91.85));
+  const p = easeWeich(prog(t, WIPE[0], WIPE[1]));
   if (p <= 0) return null;
   const r = 40 + p * 1500;
   // organische Kante: mehrere versetzte Kreise

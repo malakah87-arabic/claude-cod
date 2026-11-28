@@ -24,6 +24,13 @@ export type Cam = {pos: THREE.Vector3; target: THREE.Vector3; fov: number};
 
 export const camForStep = (i: number): Cam => {
   const top = stepTop(i);
+  // ar-Rafīq: etwas höher, damit der Pfad mit den Fußspuren auf der Trittfläche sichtbar ist
+  if (i === 1)
+    return {
+      pos: new THREE.Vector3(0, top + 1.05, riserZ(i) + 6.2),
+      target: new THREE.Vector3(0, top - 0.2, stepZ(i) - 0.4),
+      fov: 34,
+    };
   return {
     // leichte Untersicht: Kamera auf Hüfthöhe der Figuren, Blick leicht nach oben
     pos: new THREE.Vector3(0, top + 0.3, riserZ(i) + 6.4),
@@ -35,8 +42,8 @@ export const camForStep = (i: number): Cam => {
 export const camOverview = (): Cam => {
   const top = stepTop(STEP_COUNT - 1);
   return {
-    pos: new THREE.Vector3(0, top * 0.32, 17.5),
-    target: new THREE.Vector3(0, top * 0.55, stepZ(3)),
+    pos: new THREE.Vector3(0, top * 0.62, 19.5),
+    target: new THREE.Vector3(0, top * 0.25, stepZ(3)),
     fov: 40,
   };
 };

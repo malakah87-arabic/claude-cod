@@ -65,36 +65,54 @@ export const A = {
   audioEnde: 92.39,
 };
 
-export const VERS1 = {
-  label: 'an-Nisāʾ 4:125 · Teil',
-  // TODO: 1:1 aus dem KFGQPC-Hafs-Datensatz v18 übernehmen (siehe README)
-  woerter: [
-    {ar: 'وَاتَّخَذَ', t: 65.01},
-    {ar: 'اللَّهُ', t: 65.58},
-    {ar: 'إِبْرَاهِيمَ', t: 66.08},
-    {ar: 'خَلِيلًا', t: 66.7},
-  ],
-  schluessel: [3],
-  uebersetzung: ['[Übersetzung an-Nisāʾ 4:125, Teil]'],
-  uebersetzungT: [65.01],
-  quelle: '[NAME DER ÜBERSETZUNG]',
+// Verse: Text 1:1 aus dem KFGQPC-Hafs-Datensatz (QPC Hafs, über QUL/Quran.com, Feld text_qpc_hafs),
+// gesetzt in KFGQPC Uthmanic Script HAFS. Übersetzung: Bubenheim & Elyas (Tanzil de.bubenheim, gegengeprüft).
+export type Vers = {
+  label: string;
+  woerter: {ar: string; t: number}[];
+  /** Verszahl (Endzeichen), steht nach dem letzten Wort; null bei Teil-Versen */
+  nummer: string | null;
+  schluessel: number[];
+  uebersetzung: string[];
+  uebersetzungT: number[];
+  /** Schlüsselbegriff in der Übersetzung, gleichzeitig mit dem Vers unterstrichen */
+  schluesselDe: string;
+  quelle: string;
 };
 
-export const VERS2 = {
+export const VERS1: Vers = {
+  label: 'an-Nisāʾ 4:125 · Teil',
+  woerter: [
+    {ar: 'وَٱتَّخَذَ', t: 65.01},
+    {ar: 'ٱللَّهُ', t: 65.58},
+    {ar: 'إِبۡرَٰهِيمَ', t: 66.08},
+    {ar: 'خَلِيلٗا', t: 66.7},
+  ],
+  nummer: null,
+  schluessel: [3],
+  uebersetzung: ['Und Allah nahm sich Ibrahim zum Freund.'],
+  uebersetzungT: [65.01],
+  schluesselDe: 'Freund',
+  quelle: 'Übersetzung: Bubenheim & Elyas',
+};
+
+export const VERS2: Vers = {
   label: 'az-Zuḫruf 43:67',
   woerter: [
-    {ar: 'الْأَخِلَّاءُ', t: 77.24},
-    {ar: 'يَوْمَئِذٍ', t: 78.07},
-    {ar: 'بَعْضُهُمْ', t: 78.91},
-    {ar: 'لِبَعْضٍ', t: 79.61},
+    {ar: 'ٱلۡأَخِلَّآءُ', t: 77.24},
+    {ar: 'يَوۡمَئِذِۭ', t: 78.07},
+    {ar: 'بَعۡضُهُمۡ', t: 78.91},
+    {ar: 'لِبَعۡضٍ', t: 79.61},
     {ar: 'عَدُوٌّ', t: 80.33},
     {ar: 'إِلَّا', t: 81.17},
-    {ar: 'الْمُتَّقِينَ', t: 81.78},
+    {ar: 'ٱلۡمُتَّقِينَ', t: 81.78},
   ],
+  nummer: '٦٧',
   schluessel: [0],
-  uebersetzung: ['Die engsten Freunde werden an jenem Tag einander Feinde sein,', 'außer den Gottesfürchtigen.'],
+  uebersetzung: ['Die Freunde werden an jenem Tag einer des anderen Feind sein,', 'außer den Gottesfürchtigen.'],
   uebersetzungT: [82.77, 86.06],
-  quelle: '[NAME DER ÜBERSETZUNG]',
+  schluesselDe: 'Die Freunde',
+  quelle: 'Übersetzung: Bubenheim & Elyas',
 };
 
 // ---------- Untertitel (Wort für Wort) ----------

@@ -1,5 +1,5 @@
 import React from 'react';
-import {A, STEPS, VERS1, VERS2} from '../data/timeline';
+import {A, STEPS, VERS1, VERS2, Vers} from '../data/timeline';
 import {World} from '../scene/world';
 import {riserRect} from '../scene/layout';
 import {C, FONT, SAFE, T, TYPE, W, clamp01, easeAuslauf, easeWeich, prog} from '../tokens';
@@ -163,7 +163,7 @@ const Hook: React.FC<{t: number; world: World}> = ({t, world}) => {
 };
 
 // ---------- Vers mit Übersetzung (Mitlesen) ----------
-const Verse: React.FC<{t: number; v: typeof VERS1; show: [number, number]; frameY: number; lines: number[][]}> = ({t, v, show, frameY, lines}) => {
+const Verse: React.FC<{t: number; v: Vers; show: [number, number]; frameY: number; lines: number[][]}> = ({t, v, show, frameY, lines}) => {
   const [a, b] = show;
   if (t < a || t > b + 0.6) return null;
   // nur sanftes Erscheinen: Licht, Blur-in
@@ -184,7 +184,8 @@ const Verse: React.FC<{t: number; v: typeof VERS1; show: [number, number]; frame
   const keyUnder = easeWeich(prog(t, v.woerter[v.schluessel[0]].t, v.woerter[v.schluessel[0]].t + 0.7));
   return (
     <div style={{position: 'absolute', inset: 0, opacity: inP * out}}>
-      <Calm cx={470} cy={frameY + frameH / 2 + 120} w={1100} h={frameH + 640} opacity={0.95} />
+      <div style={{position: 'absolute', inset: 0, background: 'rgba(22,15,13,0.55)'}} />
+      <Calm cx={470} cy={frameY + frameH / 2 + 120} w={1200} h={frameH + 760} opacity={1} />
       <Label text={v.label} appear={prog(t, a, a + T.textEinblenden)} />
       {/* feiner Doppelrahmen in accent */}
       <div style={{position: 'absolute', left: 60, width: 820, top: frameY, height: frameH, border: `2px solid ${C.accent}`, borderRadius: 6}} />
@@ -228,24 +229,27 @@ const Verse: React.FC<{t: number; v: typeof VERS1; show: [number, number]; frame
               </span>
             );
           })}
+          {v.nummer && li === lines.length - 1 && <span style={{opacity: t > v.woerter[v.woerter.length - 1].t + 0.5 ? 0.85 : 0.3}}>{v.nummer}</span>}
         </div>
       ))}
-      {/* Übersetzung: Satz für Satz, kommende schwach vorgezeichnet */}
-      <div style={{position: 'absolute', left: 70, width: 800, top: frameY + frameH + 36, textAlign: 'center', fontFamily: FONT.serif, fontWeight: 500, fontSize: 48, lineHeight: 1.25, color: C.elfenbein}}>
+      {/* Übersetzung: Satz für Satz, kommende schwach vorgezeichnet; darunter klein der Name der Übersetzung */}
+      <div style={{position: 'absolute', left: 70, width: 800, top: frameY + frameH + 36, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 22}}>
+      <div style={{textAlign: 'center', fontFamily: FONT.serif, fontWeight: 500, fontSize: 48, lineHeight: 1.25, color: C.elfenbein}}>
         {v.uebersetzung.map((s, k) => {
           const st = v.uebersetzungT[k];
           const p = easeAuslauf(prog(t, st, st + 0.9));
-          const isFirst = k === 0;
           const o = 0.25 + 0.75 * p;
+          const i = s.indexOf(v.schluesselDe);
           return (
-            <span key={k} style={{opacity: o, display: 'inline', transform: `translateY(${(1 - p) * 10}px)`}}>
-              {isFirst && v === VERS2 ? (
+            <span key={k} style={{opacity: o}}>
+              {i >= 0 ? (
                 <>
+                  {s.slice(0, i)}
                   <span style={{position: 'relative'}}>
-                    Die engsten Freunde
+                    {v.schluesselDe}
                     <span style={{position: 'absolute', left: 0, bottom: -4, height: 3, width: `${keyUnder * 100}%`, background: C.accent, borderRadius: 2}} />
                   </span>
-                  {s.replace('Die engsten Freunde', '')}{' '}
+                  {s.slice(i + v.schluesselDe.length)}{' '}
                 </>
               ) : (
                 <>{s} </>
@@ -254,8 +258,7 @@ const Verse: React.FC<{t: number; v: typeof VERS1; show: [number, number]; frame
           );
         })}
       </div>
-      <div style={{position: 'absolute', left: 70, width: 800, top: frameY + frameH + 36 + 2 * 60 + 40, textAlign: 'center', fontFamily: FONT.serif, fontSize: 32, color: C.inkMuted, fontWeight: 500}}>
-        {v.quelle}
+      <div style={{fontFamily: FONT.serif, fontSize: 32, color: C.inkMuted, fontWeight: 500}}>{v.quelle}</div>
       </div>
     </div>
   );
