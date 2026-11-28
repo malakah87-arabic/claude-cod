@@ -218,7 +218,6 @@ export const EndSequence: React.FC<{t: number}> = ({t}) => {
   const lines = [
     {text: 'Speichere das Video', style: TYPE.cta, color: C.elfenbein, top: 960},
     {text: 'und folge @Malakah.Institut für mehr', style: TYPE.zeile, color: C.inkMuted, top: 1090},
-    {text: 'Folge 1 von 8 · folge, um nichts zu verpassen', style: {...TYPE.zeile, fontSize: 38}, color: C.altgold, top: 1160},
   ];
   return (
     <>
