@@ -55,15 +55,15 @@ const LightMoments: React.FC<{t: number}> = ({t}) => {
   const pHeart = prog(t, A.herz - 0.1, A.herz + 1.1);
   const cy = 820;
   // Feder zieht den Pfad
-  const path = 'M 120 1080 C 300 980 260 820 470 760 C 680 700 640 560 820 500';
+  const path = 'M 190 1080 C 370 980 330 820 540 760 C 750 700 710 560 890 500';
   const qp = easeWeich(pPath);
   // Näherung der Federspitze auf der Kurve (kubische Bézier-Stücke)
   const bez = (a: number[], b: number[], c: number[], d: number[], u: number) =>
     [0, 1].map((j) => (1 - u) ** 3 * a[j] + 3 * (1 - u) ** 2 * u * b[j] + 3 * (1 - u) * u * u * c[j] + u ** 3 * d[j]);
-  const tip = qp < 0.5 ? bez([120, 1080], [300, 980], [260, 820], [470, 760], qp * 2) : bez([470, 760], [680, 700], [640, 560], [820, 500], qp * 2 - 1);
+  const tip = qp < 0.5 ? bez([190, 1080], [370, 980], [330, 820], [540, 760], qp * 2) : bez([540, 760], [750, 700], [710, 560], [890, 500], qp * 2 - 1);
   return (
     <div style={{position: 'absolute', inset: 0, opacity: end}}>
-      <Calm cx={470} cy={cy} w={900} h={900} opacity={0.6} />
+      <Calm cx={540} cy={cy} w={900} h={900} opacity={0.6} />
       {pPath > 0 && pathOut > 0 && (
         <svg width={W} height={1920} style={{position: 'absolute', left: 0, top: 0}}>
           <path d={path} fill="none" stroke={C.altgold} strokeWidth={4} strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - qp} opacity={pathOut} />
@@ -79,7 +79,7 @@ const LightMoments: React.FC<{t: number}> = ({t}) => {
                 key={s}
                 style={{
                   position: 'absolute',
-                  left: 470 + (s * gap) / 2 - 60,
+                  left: 540 + (s * gap) / 2 - 60,
                   top: cy - 60,
                   width: 120,
                   height: 120,
@@ -92,7 +92,7 @@ const LightMoments: React.FC<{t: number}> = ({t}) => {
           })}
         </>
       )}
-      {pHeart > 0 && <HeartLines p={pHeart} cx={470} cy={cy + 40} />}
+      {pHeart > 0 && <HeartLines p={pHeart} cx={540} cy={cy + 40} />}
     </div>
   );
 };
@@ -119,12 +119,12 @@ const Freund: React.FC<{t: number}> = ({t}) => {
   const out = 1 - easeWeich(prog(t, A.abstufungen - 0.1, A.abstufungen + 0.5));
   return (
     <>
-      <Calm cx={470} cy={820} w={900} h={600} opacity={0.7 * out} />
+      <Calm cx={540} cy={820} w={900} h={600} opacity={0.7 * out} />
       <div
         style={{
           position: 'absolute',
           left: 0,
-          width: W - SAFE.rechts,
+          width: W,
           top: 700,
           textAlign: 'center',
           fontFamily: FONT.serif,
@@ -141,7 +141,7 @@ const Freund: React.FC<{t: number}> = ({t}) => {
         Freund
       </div>
       {/* zerfällt in Goldstaub, aus dem Staub bauen sich die Stufen auf */}
-      <GoldDust p={dust} cx={470} cy={815} w={560} h={150} drift={520} n={110} />
+      <GoldDust p={dust} cx={540} cy={815} w={560} h={150} drift={520} n={110} />
     </>
   );
 };
@@ -185,17 +185,17 @@ const Verse: React.FC<{t: number; v: Vers; show: [number, number]; frameY: numbe
   return (
     <div style={{position: 'absolute', inset: 0, opacity: inP * out}}>
       <div style={{position: 'absolute', inset: 0, background: 'rgba(22,15,13,0.55)'}} />
-      <Calm cx={470} cy={frameY + frameH / 2 + 120} w={1200} h={frameH + 760} opacity={1} />
+      <Calm cx={540} cy={frameY + frameH / 2 + 120} w={1200} h={frameH + 760} opacity={1} />
       <Label text={v.label} appear={prog(t, a, a + T.textEinblenden)} />
       {/* feiner Doppelrahmen in accent */}
-      <div style={{position: 'absolute', left: 60, width: 820, top: frameY, height: frameH, border: `2px solid ${C.accent}`, borderRadius: 6}} />
-      <div style={{position: 'absolute', left: 70, width: 800, top: frameY + 10, height: frameH - 20, border: `1px solid ${C.accent}`, borderRadius: 3, opacity: 0.7}} />
+      <div style={{position: 'absolute', left: 130, width: 820, top: frameY, height: frameH, border: `2px solid ${C.accent}`, borderRadius: 6}} />
+      <div style={{position: 'absolute', left: 140, width: 800, top: frameY + 10, height: frameH - 20, border: `1px solid ${C.accent}`, borderRadius: 3, opacity: 0.7}} />
       {lines.map((ws, li) => (
         <div
           key={li}
           style={{
             position: 'absolute',
-            left: 70,
+            left: 140,
             width: 800,
             top: frameY + 35 + li * lineH,
             height: lineH,
@@ -233,7 +233,7 @@ const Verse: React.FC<{t: number; v: Vers; show: [number, number]; frameY: numbe
         </div>
       ))}
       {/* Übersetzung: Satz für Satz, kommende schwach vorgezeichnet; darunter klein der Name der Übersetzung */}
-      <div style={{position: 'absolute', left: 70, width: 800, top: frameY + frameH + 36, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 22}}>
+      <div style={{position: 'absolute', left: 140, width: 800, top: frameY + frameH + 36, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 22}}>
       <div style={{textAlign: 'center', fontFamily: FONT.serif, fontWeight: 500, fontSize: 48, lineHeight: 1.25, color: C.elfenbein}}>
         {v.uebersetzung.map((s, k) => {
           const st = v.uebersetzungT[k];
@@ -275,7 +275,7 @@ const Recap: React.FC<{t: number; world: World}> = ({t, world}) => {
         const p = easeAuslauf(prog(t, s.rueckblickT - T.wortVorlauf, s.rueckblickT + T.textEinblenden));
         const active = prog(t, s.rueckblickT, s.rueckblickT + 0.2) * (1 - prog(t, (STEPS[i + 1]?.rueckblickT ?? 75.6) - 0.05, (STEPS[i + 1]?.rueckblickT ?? 75.6) + 0.4));
         const size = Math.max(40, Math.min(64, r.h * 0.55));
-        const cx = Math.min(r.cx, 470);
+        const cx = r.cx;
         return (
           <div
             key={s.id}
@@ -312,8 +312,8 @@ const Frage: React.FC<{t: number}> = ({t}) => {
   const out = 1 - easeWeich(prog(t, 90.95, 91.6));
   return (
     <div style={{position: 'absolute', inset: 0, opacity: out}}>
-      <Calm cx={470} cy={830} w={1150} h={900} opacity={easeWeich(prog(t, A.frage - 0.4, A.frage))} />
-      <div style={{position: 'absolute', left: SAFE.seitenrand, width: W - SAFE.rechts - SAFE.seitenrand * 2 + 60, top: 620, textAlign: 'center'}}>
+      <Calm cx={540} cy={830} w={1150} h={900} opacity={easeWeich(prog(t, A.frage - 0.4, A.frage))} />
+      <div style={{position: 'absolute', left: 140, width: 800, top: 620, textAlign: 'center'}}>
         {lines.map((l, k) => {
           const p = easeAuslauf(prog(t, starts[k] - 0.1, starts[k] + 0.9));
           return (

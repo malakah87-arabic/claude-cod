@@ -133,8 +133,8 @@ export const Subtitles: React.FC<{t: number}> = ({t}) => {
     <div
       style={{
         position: 'absolute',
-        left: (W - SAFE.rechts - 900) / 2 + 10,
-        width: 900,
+        left: (W - 800) / 2,
+        width: 800,
         bottom: 1920 - SAFE.untertitelUnten,
         textAlign: 'center',
         fontFamily: FONT.serif,
@@ -176,7 +176,7 @@ export const Label: React.FC<{text: string; appear: number}> = ({text, appear}) 
   if (appear <= 0) return null;
   const e = easeAuslauf(clamp01(appear));
   return (
-    <div style={{position: 'absolute', top: SAFE.oben + 40, left: 0, width: W - SAFE.rechts, display: 'flex', justifyContent: 'center', opacity: e, filter: `blur(${(1 - e) * 10}px)`}}>
+    <div style={{position: 'absolute', top: SAFE.oben + 40, left: 0, width: W, display: 'flex', justifyContent: 'center', opacity: e, filter: `blur(${(1 - e) * 10}px)`}}>
       <div
         style={{
           fontFamily: FONT.serif,

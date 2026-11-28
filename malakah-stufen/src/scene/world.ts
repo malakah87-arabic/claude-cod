@@ -35,24 +35,29 @@ export const arriveAt = (i: number) => STEPS[i].t + 0.15;
 const KEYS: (CamKey & {dur: number})[] = [
   {t: 0, cam: camOverview(), dur: 0.01},
   // Szene 3: die ganze Treppe im Dunst, dann senkt sich die Kamera zur untersten Stufe
-  {t: A.ganzUnten + 0.6, cam: camBelow(), dur: 2.4},
-  ...STEPS.map((_, i) => ({t: arriveAt(i), cam: camForStep(i), dur: i === 0 ? 1.0 : MOVE})),
+  {t: A.ganzUnten + 0.4, cam: camBelow(), dur: 2.2},
+  ...STEPS.map((_, i) => ({t: arriveAt(i), cam: camForStep(i), dur: i === 0 ? 0.8 : MOVE})),
   // Szene 11: Vers – Kamera bleibt oben, hebt sich leicht ins Licht
   {t: A.vers1.start + 0.4, cam: {...camForStep(6), pos: camForStep(6).pos.clone().add(new THREE.Vector3(0, 0.6, 1.2))}, dur: 2.2},
   // Szene 12: Pullback auf die ganze Treppe
   {t: A.rueckblick - 0.05, cam: camOverview(), dur: 1.9},
 ];
 
-/** Haltesegmente für die langsame Kamerafahrt 1,00 → 1,06 */
-const HOLDS = [0, ...KEYS.slice(1).map((k) => k.t), 200];
+/**
+ * Langsame Kamerafahrt 1,00 → 1,06 während jedes Halts; während einer Fahrt läuft sie weich
+ * auf 1,00 zurück (kein Sprung beim Stufenwechsel).
+ */
+const MOVES = KEYS.slice(1).map((k) => [k.t - k.dur, k.t] as [number, number]);
 const zoomAt = (t: number) => {
-  for (let k = 0; k < HOLDS.length - 1; k++) {
-    if (t >= HOLDS[k] && t < HOLDS[k + 1]) {
-      const a = HOLDS[k], b = HOLDS[k + 1];
-      return 1 + 0.06 * easeWeich(clamp01((t - a) / Math.max(1, b - a)));
-    }
+  for (const [a, b] of MOVES) if (t >= a && t < b) return 1 + 0.06 * (1 - easeWeich(prog(t, a, b)));
+  let start = 0;
+  let end = Infinity;
+  for (const [a, b] of MOVES) {
+    if (b <= t) start = Math.max(start, b);
+    if (a > t) end = Math.min(end, a);
   }
-  return 1;
+  if (!isFinite(end)) end = start + 10;
+  return 1 + 0.06 * easeWeich(prog(t, start, end));
 };
 
 export const worldAt = (t: number): World => {
@@ -83,12 +88,18 @@ export const worldAt = (t: number): World => {
     const fromI = Math.max(0, i - 1);
     const p = i === 0 ? 1 : easeWeich(prog(t, arriveAt(i) - MOVE, arriveAt(i)));
     const gap = STEPS[fromI].abstand! + (STEPS[i].abstand! - STEPS[fromI].abstand!) * p;
-    const y = stepTop(fromI) + (stepTop(i) - stepTop(fromI)) * p + Math.sin(Math.PI * p) * 0.18;
-    const z = stepZ(fromI) + (stepZ(i) - stepZ(fromI)) * p - 0.15;
-    let walk = 0;
-    // ar-Rafīq: die Figuren gehen ein Stück
-    if (i === 1) walk = -0.22 * easeWeich(prog(t, 23.9, 26.6));
-    const back = i === 2 ? -0.35 * p : 0; // al-Anīs: Platz für die Laterne zwischen ihnen
+    // erst hochsteigen, dann nach vorn gehen: so schneiden die Figuren nie die Setzstufe
+    const pr = i === 0 ? 1 : prog(t, arriveAt(i) - MOVE, arriveAt(i));
+    const pY = easeWeich(clamp01(pr / 0.5));
+    const pZ = easeWeich(clamp01((pr - 0.3) / 0.7));
+    const bob = Math.pow(Math.sin(Math.PI * pZ * 2), 2) * 0.04; // zwei ruhige Schritte
+    const y = stepTop(fromI) + (stepTop(i) - stepTop(fromI)) * pY + Math.sin(Math.PI * pY) * 0.12 * (i > 0 ? 1 : 0) + bob;
+    const z = stepZ(fromI) + (stepZ(i) - stepZ(fromI)) * pZ - 0.15;
+    const mv = (k: number) => easeWeich(prog(t, arriveAt(k) - MOVE, arriveAt(k)));
+    // ar-Rafīq: die Figuren gehen ein Stück; beim nächsten Stufenwechsel weich zurück in die Mitte
+    const walk = -0.22 * easeWeich(prog(t, 23.9, 26.6)) * (1 - mv(2));
+    // al-Anīs: etwas zurück, Platz für die Laterne zwischen ihnen; beim nächsten Wechsel weich zurück
+    const back = -0.35 * mv(2) * (1 - mv(3));
     let lean = 0;
     // an-Naǧīy: eine Figur neigt sich zur anderen
     if (i === 5) lean = -0.2 * easeWeich(prog(t, 52.99, 53.9));
@@ -119,7 +130,7 @@ export const worldAt = (t: number): World => {
     zoom: zoomAt(t),
     lit,
     crumble,
-    frame: prog(t, s(0).stichwortT - 0.1, s(0).stichwortT + 0.8) * (1 - prog(t, arriveAt(1) - MOVE, arriveAt(1) - 0.3)),
+    frame: prog(t, s(0).stichwortT - 0.1, s(0).stichwortT + 0.8) * (1 - prog(t, arriveAt(1) - MOVE - 0.5, arriveAt(1) - MOVE)),
     footprints: prog(t, 23.9, 26.6),
     innerLantern: easeWeich(prog(t, s(2).stichwortT - 0.05, s(2).stichwortT + 0.6)) * (1 - prog(t, arriveAt(3) - MOVE, arriveAt(3))),
     dayP: prog(t, 38.8, 41.4),

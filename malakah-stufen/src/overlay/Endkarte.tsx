@@ -13,7 +13,7 @@ const Wipe: React.FC<{t: number; children: React.ReactNode}> = ({t, children}) =
   if (p <= 0) return null;
   const r = 40 + p * 1500;
   // organische Kante: mehrere versetzte Kreise
-  const mask = `radial-gradient(circle ${r}px at 470px 820px, #000 ${r * 0.86}px, transparent ${r}px)`;
+  const mask = `radial-gradient(circle ${r}px at 540px 820px, #000 ${r * 0.86}px, transparent ${r}px)`;
   return <div style={{position: 'absolute', inset: 0, WebkitMaskImage: p < 1 ? mask : undefined, maskImage: p < 1 ? mask : undefined}}>{children}</div>;
 };
 
@@ -23,7 +23,7 @@ const Logo: React.FC<{t: number; out: number}> = ({t, out}) => {
   const edge = prog(t, LOGO_IN[1] - 0.4, LOGO_IN[1] + 0.6);
   const h = 560;
   const w = (583 / 922) * h;
-  const left = (W - SAFE.rechts) / 2 - w / 2 + 20;
+  const left = W / 2 - w / 2;
   const src = staticFile('logos/malakah-logo-gold.png');
   return (
     <div style={{position: 'absolute', left, top: 300, width: w, height: h, opacity: out}}>
@@ -53,12 +53,12 @@ const Profile: React.FC<{t: number; scale: number; opacity: number}> = ({t, scal
   const liked = t >= NV.clickLike;
   const press = (c: number) => 1 - 0.08 * Math.sin(Math.PI * prog(t, c - 0.05, c + 0.15));
   const followers = followed ? '777' : '776';
-  const card = 880;
+  const card = 800;
   return (
     <div
       style={{
         position: 'absolute',
-        left: (W - SAFE.rechts - card) / 2,
+        left: (W - card) / 2,
         top: 330,
         width: card,
         background: '#ffffff',
@@ -145,9 +145,9 @@ const Profile: React.FC<{t: number; scale: number; opacity: number}> = ({t, scal
 };
 
 // Bildschirmpositionen der Ziele (Profilkarte bei scale 1)
-const CARD_LEFT = (W - SAFE.rechts - 880) / 2;
+const CARD_LEFT = (W - 800) / 2;
 const POS = {
-  follow: [CARD_LEFT + 40 + 200, 330 + 42 + 48 + 30 + 176 + 22 + 3 * 38 + 26 + 36] as [number, number],
+  follow: [CARD_LEFT + 40 + 170, 330 + 42 + 48 + 30 + 176 + 22 + 3 * 38 + 26 + 36] as [number, number],
   like: [CARD_LEFT + 40 + 26 + 26, 1268] as [number, number],
   share: [CARD_LEFT + 40 + 26 + 52 + 34 + 50 + 34 + 25, 1268] as [number, number],
 };
@@ -204,7 +204,7 @@ const NonverbalCTA: React.FC<{t: number}> = ({t}) => {
         </>
       )}
       <Cursor x={cur[0]} y={cur[1]} press={pr} opacity={cursorIn * (1 - prog(t, NV.end - 0.4, NV.end))} />
-      <GoldDust p={prog(t, LOOP_START, LOOP_START + 2.0)} cx={470} cy={900} w={880} h={1100} drift={520} n={150} rise />
+      <GoldDust p={prog(t, LOOP_START, LOOP_START + 2.0)} cx={540} cy={900} w={880} h={1100} drift={520} n={150} rise />
     </div>
   );
 };
@@ -234,7 +234,7 @@ export const EndSequence: React.FC<{t: number}> = ({t}) => {
                 style={{
                   position: 'absolute',
                   left: SAFE.seitenrand,
-                  width: W - SAFE.rechts - SAFE.seitenrand * 2 + 60,
+                  width: W - SAFE.seitenrand * 2,
                   top: l.top,
                   textAlign: 'center',
                   fontFamily: FONT.serif,

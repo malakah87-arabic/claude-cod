@@ -16,12 +16,14 @@ export const stepGeo = (cam: Cam, i: number): Geo => {
   const r = riserRect(cam, i);
   const s = STEPS[i];
   const size = Math.min(r.h * 0.44, 210) * (i === 6 ? 1.08 : 1);
-  // Safe Zone rechts (140 px) einrechnen; bei صِدْق daneben etwas nach rechts rücken
-  const cx = Math.min(r.cx, s.extra ? 575 : 470);
+  const wordW = measure(s.ar, size, 'mushaf');
+  // Bildmitte (Kamera steht mittig vor der Treppe). Bei صِدْق wird die Gruppe aus Wort + صِدْق zentriert.
+  const exW = s.extra ? measure(s.extra.ar, size * 0.5, 'mushaf') + 40 : 0;
+  const cx = r.cx + exW / 2;
   const cy = r.top + r.h * 0.33;
   const stSize = Math.max(44, size * 0.3);
   const stY = cy + size * 0.55;
-  return {cx, cy, size, wordW: measure(s.ar, size, 'mushaf'), stY, stW: measure(s.stichwort, stSize, 'serif', 600), stSize};
+  return {cx, cy, size, wordW, stY, stW: measure(s.stichwort, stSize, 'serif', 600), stSize};
 };
 
 type Stroke = {start: number; end: number; from: [number, number]; to: [number, number]};

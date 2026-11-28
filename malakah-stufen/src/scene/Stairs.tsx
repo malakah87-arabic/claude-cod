@@ -26,30 +26,71 @@ const glowTexture = () => {
 };
 
 let latticeTex: THREE.Texture | null = null;
-/** Mashrabiyya-Gitter als Licht-Maske (8-zackige Sterne in einem Holzgitter). */
+/**
+ * Mashrabiyya-Fenster als Licht-Maske: Spitzbogen, darin ein feines Holzgitter
+ * (Khātam-Muster: kleine achtzackige Öffnungen, dazwischen Rauten). Weiche Kanten,
+ * geringer Kontrast – Licht fällt wie durch gedrechseltes Holz.
+ */
 const latticeTexture = () => {
   if (latticeTex) return latticeTex;
+  const S = 1024;
   const c = document.createElement('canvas');
-  c.width = c.height = 512;
+  c.width = c.height = S;
   const g = c.getContext('2d')!;
   g.fillStyle = '#000';
-  g.fillRect(0, 0, 512, 512);
-  g.fillStyle = '#fff';
-  const n = 11, s = 512 / n;
-  for (let y = 0; y < n; y++)
-    for (let x = 0; x < n; x++) {
-      const cx = x * s + s / 2, cy = y * s + s / 2;
-      g.beginPath();
-      for (let k = 0; k < 16; k++) {
-        const r = k % 2 === 0 ? s * 0.42 : s * 0.24;
-        const a = (k / 16) * Math.PI * 2 + Math.PI / 8;
-        g.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
-      }
-      g.closePath();
-      g.fill();
+  g.fillRect(0, 0, S, S);
+  // Spitzbogen-Fenster
+  const L = S * 0.2, R = S * 0.8, bottom = S * 0.94, spring = S * 0.42, apex = S * 0.06;
+  const arch = new Path2D();
+  arch.moveTo(L, bottom);
+  arch.lineTo(L, spring);
+  arch.quadraticCurveTo(L, apex + (spring - apex) * 0.25, S / 2, apex);
+  arch.quadraticCurveTo(R, apex + (spring - apex) * 0.25, R, spring);
+  arch.lineTo(R, bottom);
+  arch.closePath();
+  g.save();
+  g.clip(arch);
+  // Holz lässt etwas Licht durch (gedämpft), die Öffnungen deutlich mehr
+  g.fillStyle = 'rgb(48,48,48)';
+  g.fillRect(0, 0, S, S);
+  g.fillStyle = 'rgb(235,235,235)';
+  const cell = S / 18;
+  const star = (cx: number, cy: number, r: number) => {
+    g.beginPath();
+    for (let k = 0; k < 16; k++) {
+      const rr = k % 2 === 0 ? r : r * 0.62;
+      const a = (k / 16) * Math.PI * 2;
+      g.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr);
     }
-  const t = new THREE.CanvasTexture(c);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    g.closePath();
+    g.fill();
+  };
+  const diamond = (cx: number, cy: number, r: number) => {
+    g.beginPath();
+    g.moveTo(cx, cy - r);
+    g.lineTo(cx + r, cy);
+    g.lineTo(cx, cy + r);
+    g.lineTo(cx - r, cy);
+    g.closePath();
+    g.fill();
+  };
+  for (let y = 0; y <= 18; y++)
+    for (let x = 0; x <= 18; x++) {
+      star(x * cell + cell / 2, y * cell + cell / 2, cell * 0.3);
+      diamond(x * cell, y * cell, cell * 0.12);
+    }
+  g.restore();
+  // Rahmen des Fensters (dunkles Holz)
+  g.strokeStyle = '#000';
+  g.lineWidth = S * 0.025;
+  g.stroke(arch);
+  // weiche Kanten wie Licht, das durch Holz fällt
+  const soft = document.createElement('canvas');
+  soft.width = soft.height = S;
+  const sg = soft.getContext('2d')!;
+  sg.filter = 'blur(5px)';
+  sg.drawImage(c, 0, 0);
+  const t = new THREE.CanvasTexture(soft);
   latticeTex = t;
   return t;
 };
@@ -247,12 +288,12 @@ const Mashrabiyya: React.FC<{p: number; on: number; i: number}> = ({p, on, i}) =
   const z = stepZ(i);
   const top = stepTop(i);
   const pos: [number, number, number] = [-Math.cos(a) * 7, top + 1.2 + Math.sin(a) * 5, z + 3];
-  tgt.position.set(0, top + 0.4, z - 0.6);
+  tgt.position.set(0, top + 0.75, z - 0.95); // Rückwand hinter den Figuren
   const warm = col('#ffcf96', '#fff0d6', Math.sin(a));
   return (
     <>
       <primitive object={tgt} />
-      <spotLight position={pos} target={tgt} angle={0.36} penumbra={0.55} intensity={on * (9 + 8 * Math.sin(a))} distance={22} decay={1.2}
+      <spotLight position={pos} target={tgt} angle={0.3} penumbra={0.2} intensity={on * (14 + 10 * Math.sin(a))} distance={22} decay={1.2}
         color={warm} map={tex} castShadow shadow-mapSize={[1024, 1024]} />
     </>
   );
