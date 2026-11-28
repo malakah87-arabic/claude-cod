@@ -1,0 +1,7 @@
+node_modules/
+out/
+# Private Dateien (Stimme, Screenshot, Logos, lizenzierte Schriften) – nicht in das öffentliche Repo
+public/audio/
+public/cta/
+public/logos/
+public/fonts/
